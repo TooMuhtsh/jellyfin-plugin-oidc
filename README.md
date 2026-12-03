@@ -8,6 +8,7 @@ Je l'ai écrite pour mon serveur, avec Claude Code. Elle part de [9p4/jellyfin-p
 
 - Un bouton sur la page de login de l'interface web. La connexion par mot de passe et Quick Connect restent disponibles.
 - Un compte Jellyfin créé à la première connexion, rattaché à l'identifiant fixe `sub` du fournisseur et jamais au nom. Renommer quelqu'un chez le fournisseur ne donne pas accès au compte d'un autre.
+- Un compte Jellyfin qui existe déjà et vient de l'extension LDAP est lié tout seul à la première connexion, s'il porte le même nom. Le LDAP d'Authentik et OpenID Connect partagent le même annuaire, donc ce nom est celui que le login LDAP accepte déjà. Les autres comptes existants ne sont liés que si on l'autorise.
 - Un groupe requis pour entrer (par défaut `Jellyfin`).
 - Un groupe administrateur facultatif. Un compte créé par l'extension perd les droits admin à la connexion suivante s'il quitte ce groupe. Un compte qui a un mot de passe local les garde, pour qu'il reste toujours un admin de secours.
 - Les comptes créés par l'extension ne peuvent pas se connecter par mot de passe.

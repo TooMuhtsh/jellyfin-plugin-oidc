@@ -48,6 +48,13 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether an existing administrator account may be linked by name.</summary>
     public bool LinkAdminsByName { get; set; }
 
+    /// <summary>
+    /// Gets or sets the authentication providers whose accounts are linked automatically by name, administrators
+    /// included, separated by commas. Meant for accounts that come from the same directory as the OpenID provider
+    /// (for example the LDAP outpost of Authentik): the name is then the one the LDAP login already trusts.
+    /// </summary>
+    public string AutoLinkProviderIds { get; set; } = "Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin";
+
     /// <summary>Gets or sets the text of the login button.</summary>
     public string ButtonLabel { get; set; } = "Se connecter avec Authentik";
 

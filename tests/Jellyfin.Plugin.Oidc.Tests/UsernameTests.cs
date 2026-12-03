@@ -1,4 +1,5 @@
 using Jellyfin.Plugin.Oidc.Accounts;
+using Jellyfin.Plugin.Oidc.Configuration;
 using Jellyfin.Plugin.Oidc.Login;
 using Xunit;
 
@@ -23,5 +24,23 @@ public class UsernameTests
     {
         var ex = Assert.Throws<LoginException>(() => AccountService.NormalizeUsername(input));
         Assert.Equal(LoginError.NoAccount, ex.Error);
+    }
+
+    [Fact]
+    public void Ldap_accounts_are_linked_automatically_by_default()
+    {
+        var config = new PluginConfiguration();
+
+        Assert.True(AccountService.IsAutoLinkProvider("Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin", config));
+        Assert.False(AccountService.IsAutoLinkProvider("Jellyfin.Server.Implementations.Users.DefaultAuthenticationProvider", config));
+        Assert.False(AccountService.IsAutoLinkProvider(null, config));
+    }
+
+    [Fact]
+    public void Automatic_linking_can_be_turned_off()
+    {
+        var config = new PluginConfiguration { AutoLinkProviderIds = " " };
+
+        Assert.False(AccountService.IsAutoLinkProvider("Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin", config));
     }
 }

@@ -139,6 +139,16 @@ internal sealed partial class AccountService : IAccountService
         return result;
     }
 
+    /// <summary>Gets whether accounts of an authentication provider are linked automatically by name.</summary>
+    /// <param name="providerId">Authentication provider of the account.</param>
+    /// <param name="config">Configuration.</param>
+    /// <returns>True when listed in <see cref="PluginConfiguration.AutoLinkProviderIds"/>.</returns>
+    internal static bool IsAutoLinkProvider(string? providerId, PluginConfiguration config) =>
+        !string.IsNullOrWhiteSpace(providerId)
+        && (config.AutoLinkProviderIds ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Contains(providerId, StringComparer.Ordinal);
+
     // AuthenticateDirect skips the checks of the password login: do them here.
     private void EnsureCanSignIn(User user, IPAddress? remoteAddress)
     {
@@ -177,14 +187,18 @@ internal sealed partial class AccountService : IAccountService
         var existing = _userManager.GetUserByName(name);
         if (existing is not null)
         {
-            if (!config.LinkExistingByName)
+            var fromTrustedDirectory = IsAutoLinkProvider(existing.AuthenticationProviderId, config);
+            if (!fromTrustedDirectory)
             {
-                throw new LoginException(LoginError.NoAccount, $"Account '{name}' already exists and linking by name is off.");
-            }
+                if (!config.LinkExistingByName)
+                {
+                    throw new LoginException(LoginError.NoAccount, $"Account '{name}' already exists and linking by name is off.");
+                }
 
-            if (existing.HasPermission(PermissionKind.IsAdministrator) && !config.LinkAdminsByName)
-            {
-                throw new LoginException(LoginError.NoAccount, $"Account '{name}' is an administrator and linking administrators by name is off.");
+                if (existing.HasPermission(PermissionKind.IsAdministrator) && !config.LinkAdminsByName)
+                {
+                    throw new LoginException(LoginError.NoAccount, $"Account '{name}' is an administrator and linking administrators by name is off.");
+                }
             }
 
             if (_links.IsLinked(existing.Id))
@@ -193,7 +207,10 @@ internal sealed partial class AccountService : IAccountService
             }
 
             AddLink(existing.Id, identity);
-            _logger.LogInformation("OIDC: existing account {User} linked by name.", existing.Username);
+            _logger.LogInformation(
+                "OIDC: existing account {User} linked by name ({Reason}).",
+                existing.Username,
+                fromTrustedDirectory ? existing.AuthenticationProviderId : "linking by name allowed");
             return existing;
         }
 

@@ -1,6 +1,6 @@
 {
   "category": "Authentication",
-  "changelog": "Première version.",
+  "changelog": "Liaison automatique des comptes LDAP existants.",
   "description": "Ajoute un bouton de connexion OpenID Connect (Authentik, passkeys) sur la page de login de Jellyfin. Accès et droits administrateur selon les groupes du fournisseur.",
   "guid": "2d8d7b0e-4f6e-4c39-9f0a-6a1b3c5d7e91",
   "name": "OIDC",

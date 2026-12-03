@@ -64,10 +64,14 @@
               <span>Créer le compte Jellyfin à la première connexion</span>
             </label>
           </div>
+          <div class="inputContainer">
+            <input id="AutoLinkProviderIds" type="text" is="emby-input" label="Comptes liés automatiquement par nom (fournisseurs d'authentification)" />
+            <div class="fieldDescription">Les comptes existants de ces fournisseurs sont liés à la première connexion, administrateurs compris. Par défaut, ceux de l'extension LDAP, qui viennent du même annuaire. Vide pour désactiver.</div>
+          </div>
           <div class="checkboxContainer">
             <label class="emby-checkbox-label">
               <input id="LinkExistingByName" type="checkbox" is="emby-checkbox" />
-              <span>Lier un compte existant qui porte le même nom</span>
+              <span>Lier aussi tout autre compte existant qui porte le même nom</span>
             </label>
           </div>
           <div class="checkboxContainer">
@@ -89,7 +93,7 @@
     <script type="text/javascript">
       (function () {
         var pluginId = '2d8d7b0e-4f6e-4c39-9f0a-6a1b3c5d7e91';
-        var texts = ['Issuer', 'ClientId', 'ClientSecret', 'Scopes', 'ButtonLabel', 'PublicBaseUrl', 'UsernameClaim', 'GroupsClaim', 'AccessGroup', 'AdminGroup'];
+        var texts = ['Issuer', 'ClientId', 'ClientSecret', 'Scopes', 'ButtonLabel', 'PublicBaseUrl', 'UsernameClaim', 'GroupsClaim', 'AccessGroup', 'AdminGroup', 'AutoLinkProviderIds'];
         var checks = ['Enabled', 'AutoCreateUsers', 'LinkExistingByName', 'LinkAdminsByName'];
 
         function field(page, id) { return page.querySelector('#' + id); }
