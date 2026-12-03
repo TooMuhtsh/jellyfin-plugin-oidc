@@ -1,0 +1,29 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        jellyfin: ["12.0.0", "12.4.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet test -c Release -p:JellyfinVersion=${{ matrix.jellyfin }}
+      - if: matrix.jellyfin == '12.0.0'
+        run: ./scripts/package.sh
+      - if: matrix.jellyfin == '12.0.0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: jellyfin-plugin-oidc
+          path: artifacts/jellyfin-plugin-oidc_*

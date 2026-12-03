@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Jellyfin</title>
+  <link rel="stylesheet" href="assets/complete.css">
+</head>
+<body>
+  <main>
+    <section data-state="loading">
+      <h1>Connexion en cours</h1>
+      <p>Un instant, on finit de vous connecter.</p>
+    </section>
+    <section data-state="success" hidden>
+      <h1>Vous êtes connecté</h1>
+      <p>Redirection vers Jellyfin.</p>
+    </section>
+    <section data-state="error" hidden>
+      <h1>La connexion a échoué</h1>
+      <p data-field="message"></p>
+      <p>Code <code data-field="code"></code><span data-field="refWrap" hidden>, référence <code data-field="ref"></code></span></p>
+      <p><a data-link="login" href="../web/index.html#/login">Retour à la page de connexion</a></p>
+      <p>La connexion par mot de passe reste possible depuis la page de connexion.</p>
+    </section>
+  </main>
+  <script src="assets/complete.js"></script>
+</body>
+</html>
