@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>OIDC</title>
+</head>
+<body>
+  <div id="OidcConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+    <div data-role="content">
+      <div class="content-primary">
+        <form id="OidcConfigForm">
+          <div class="verticalSection">
+            <h2 class="sectionTitle">Connexion OpenID Connect</h2>
+            <p>Adresse de retour à déclarer chez le fournisseur : <code id="OidcRedirectUri"></code></p>
+          </div>
+
+          <div class="checkboxContainer checkboxContainer-withDescription">
+            <label class="emby-checkbox-label">
+              <input id="Enabled" type="checkbox" is="emby-checkbox" />
+              <span>Activer le bouton de connexion</span>
+            </label>
+          </div>
+
+          <div class="inputContainer">
+            <input id="Issuer" type="url" is="emby-input" label="Émetteur (issuer)" />
+            <div class="fieldDescription">Par exemple https://auth.example.org/application/o/jellyfin/</div>
+          </div>
+          <div class="inputContainer">
+            <input id="ClientId" type="text" is="emby-input" label="Client ID" />
+          </div>
+          <div class="inputContainer">
+            <input id="ClientSecret" type="password" is="emby-input" label="Client secret" autocomplete="new-password" />
+          </div>
+          <div class="inputContainer">
+            <input id="Scopes" type="text" is="emby-input" label="Scopes" />
+            <div class="fieldDescription">Séparés par des espaces. openid est toujours ajouté.</div>
+          </div>
+          <div class="inputContainer">
+            <input id="ButtonLabel" type="text" is="emby-input" label="Texte du bouton" />
+          </div>
+          <div class="inputContainer">
+            <input id="PublicBaseUrl" type="url" is="emby-input" label="Adresse publique de Jellyfin (facultatif)" />
+            <div class="fieldDescription">À remplir si l'adresse vue par Jellyfin derrière le proxy n'est pas la bonne.</div>
+          </div>
+
+          <h3 class="sectionTitle">Comptes et droits</h3>
+          <div class="inputContainer">
+            <input id="UsernameClaim" type="text" is="emby-input" label="Claim du nom d'utilisateur" />
+          </div>
+          <div class="inputContainer">
+            <input id="GroupsClaim" type="text" is="emby-input" label="Claim des groupes" />
+          </div>
+          <div class="inputContainer">
+            <input id="AccessGroup" type="text" is="emby-input" label="Groupe requis pour se connecter" />
+            <div class="fieldDescription">Vide : tout compte authentifié par le fournisseur peut se connecter.</div>
+          </div>
+          <div class="inputContainer">
+            <input id="AdminGroup" type="text" is="emby-input" label="Groupe administrateur" />
+            <div class="fieldDescription">Vide : l'extension ne touche jamais aux droits administrateur. Sinon, les comptes créés par l'extension perdent ces droits à la connexion suivante s'ils quittent le groupe. Un compte qui a un mot de passe local les garde toujours.</div>
+          </div>
+          <div class="checkboxContainer">
+            <label class="emby-checkbox-label">
+              <input id="AutoCreateUsers" type="checkbox" is="emby-checkbox" />
+              <span>Créer le compte Jellyfin à la première connexion</span>
+            </label>
+          </div>
+          <div class="checkboxContainer">
+            <label class="emby-checkbox-label">
+              <input id="LinkExistingByName" type="checkbox" is="emby-checkbox" />
+              <span>Lier un compte existant qui porte le même nom</span>
+            </label>
+          </div>
+          <div class="checkboxContainer">
+            <label class="emby-checkbox-label">
+              <input id="LinkAdminsByName" type="checkbox" is="emby-checkbox" />
+              <span>Autoriser aussi cette liaison pour un compte administrateur</span>
+            </label>
+          </div>
+
+          <div>
+            <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+              <span>Enregistrer</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="text/javascript">
+      (function () {
+        var pluginId = '2d8d7b0e-4f6e-4c39-9f0a-6a1b3c5d7e91';
+        var texts = ['Issuer', 'ClientId', 'ClientSecret', 'Scopes', 'ButtonLabel', 'PublicBaseUrl', 'UsernameClaim', 'GroupsClaim', 'AccessGroup', 'AdminGroup'];
+        var checks = ['Enabled', 'AutoCreateUsers', 'LinkExistingByName', 'LinkAdminsByName'];
+
+        function field(page, id) { return page.querySelector('#' + id); }
+
+        function redirectUri(page) {
+          var configured = field(page, 'PublicBaseUrl').value.trim().replace(/\/+$/, '');
+          var base = configured || ApiClient.serverAddress().replace(/\/+$/, '');
+          field(page, 'OidcRedirectUri').textContent = base + '/oidc/callback';
+        }
+
+        document.querySelector('#OidcConfigPage').addEventListener('pageshow', function () {
+          var page = this;
+          Dashboard.showLoadingMsg();
+          ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+            texts.forEach(function (id) { field(page, id).value = config[id] || ''; });
+            checks.forEach(function (id) { field(page, id).checked = !!config[id]; });
+            redirectUri(page);
+            Dashboard.hideLoadingMsg();
+          });
+          field(page, 'PublicBaseUrl').addEventListener('input', function () { redirectUri(page); });
+        });
+
+        document.querySelector('#OidcConfigForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var page = document.querySelector('#OidcConfigPage');
+          Dashboard.showLoadingMsg();
+          ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+            texts.forEach(function (id) { config[id] = field(page, id).value.trim(); });
+            checks.forEach(function (id) { config[id] = field(page, id).checked; });
+            ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+              Dashboard.processPluginConfigurationUpdateResult(result);
+            });
+          });
+          return false;
+        });
+      })();
+    </script>
+  </div>
+</body>
+</html>
